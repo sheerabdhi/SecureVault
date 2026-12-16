@@ -1,0 +1,157 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecureVault | Your Digital Security</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #080f1e;
+            color: white;
+            min-height: 100vh;
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 25px 8%;
+            border-bottom: 1px solid #243149;
+        }
+
+        .logo {
+            font-size: 25px;
+            font-weight: bold;
+            color: #61d9ff;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            margin-left: 25px;
+        }
+
+        .hero {
+            min-height: 75vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .tag {
+            color: #61d9ff;
+            border: 1px solid #25617d;
+            padding: 10px 18px;
+            border-radius: 30px;
+            margin-bottom: 25px;
+        }
+
+        h1 {
+            font-size: clamp(40px, 6vw, 68px);
+            max-width: 850px;
+            line-height: 1.15;
+        }
+
+        h1 span {
+            color: #61d9ff;
+        }
+
+        .description {
+            color: #aab8ce;
+            max-width: 650px;
+            line-height: 1.8;
+            margin: 25px 0;
+        }
+
+        .button {
+            display: inline-block;
+            background: #18b9e8;
+            color: #071321;
+            padding: 15px 32px;
+            border-radius: 8px;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        .features {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            padding: 20px 8% 60px;
+        }
+
+        .feature {
+            background: #111d30;
+            border: 1px solid #263751;
+            border-radius: 12px;
+            padding: 25px;
+            width: 260px;
+        }
+
+        .feature h3 {
+            color: #61d9ff;
+            margin-bottom: 12px;
+        }
+
+        .feature p {
+            color: #aab8ce;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+
+<nav>
+    <div class="logo">🔐 SecureVault</div>
+    <div>
+        <a href="/">Home</a>
+        <a href="/login">Login</a>
+        <a href="/register">Register</a>
+    </div>
+</nav>
+
+<section class="hero">
+    <div class="tag">ADVANCED FILE SECURITY PLATFORM</div>
+
+    <h1>Your Files. Your Privacy. <span>Your Control.</span></h1>
+
+    <p class="description">
+        Protect your digital files with strong encryption,
+        integrity monitoring and intelligent access control.
+        Keep your data private and stay informed about security events.
+    </p>
+
+    <a href="/register" class="button">Get Started →</a>
+</section>
+
+<section class="features">
+    <div class="feature">
+        <h3>🔒 AES-256 Encryption</h3>
+        <p>Protect files using authenticated encryption.</p>
+    </div>
+
+    <div class="feature">
+        <h3>🛡️ Integrity Mionitoring</h3>
+        <p>Verify file integrity and identify unexpected changes.</p>
+    </div>
+
+    <div class="feature">
+        <h3>📊 Security Monitoring</h3>
+        <p>Track account activity and security events.</p>
+    </div>
+</section>
+
+</body>
+</html>

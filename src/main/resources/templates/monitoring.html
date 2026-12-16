@@ -1,0 +1,100 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Security Monitoring | SecureVault</title>
+
+    <style>
+        body {
+            background: #071426;
+            color: white;
+            font-family: Arial, sans-serif;
+            padding: 35px;
+        }
+
+        h1 {
+            color: #00d4ff;
+        }
+
+        .box {
+            background: #10243d;
+            padding: 22px;
+            border-radius: 12px;
+            margin-top: 25px;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 14px;
+            text-align: left;
+            border-bottom: 1px solid #29415c;
+        }
+
+        th {
+            color: #00d4ff;
+        }
+
+        .success {
+            color: #55e6a5;
+        }
+
+        .empty {
+            color: #aabbd0;
+            padding: 20px 0;
+        }
+
+        a {
+            color: #00d4ff;
+            display: inline-block;
+            margin-top: 25px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Security Activity Monitoring</h1>
+    <p>Review the security activities recorded for your account.</p>
+
+    <div class="box">
+
+        <h2>Audit Activity Logs</h2>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Action</th>
+                    <th>Status</th>
+                    <th>Details</th>
+                    <th>Date & Time</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                <tr th:each="log : ${logs}">
+                    <td th:text="${log.action}"></td>
+                    <td th:text="${log.status}"
+                        th:classappend="${log.status == 'SUCCESS'} ? 'success' : ''"></td>
+                    <td th:text="${log.details}"></td>
+                    <td th:text="${log.timestamp}"></td>
+                </tr>
+            </tbody>
+        </table>
+
+        <p class="empty" th:if="${#lists.isEmpty(logs)}">
+            No security activities recorded yet.
+        </p>
+
+    </div>
+
+    <a href="/dashboard">Back to Dashboard</a>
+
+</body>
+</html>

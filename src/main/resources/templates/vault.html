@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Vault | SecureVault</title>
+    <style>
+        body {
+            background: #071426;
+            color: white;
+            font-family: Arial, sans-serif;
+            padding: 40px;
+        }
+        h1 { color: #00d4ff; }
+        .box {
+            background: #10243d;
+            padding: 30px;
+            border-radius: 12px;
+            max-width: 600px;
+        }
+        input, button {
+            margin-top: 20px;
+            padding: 12px;
+        }
+        button {
+            background: #00d4ff;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        a { color: #00d4ff; }
+    </style>
+</head>
+<body>
+    <h1>My Encrypted Vault</h1>
+
+    <div class="box">
+        <h2>Upload Your Files</h2>
+        <p>Select a file to add to your personal vault.</p>
+
+        <input type="file" id="fileInput" required>
+
+<br>
+
+<input type="password"
+       id="vaultPassword"
+       placeholder="Enter vault encryption password"
+       minlength="8"
+       required>
+
+<br>
+
+<button type="button" id="encryptButton">
+    Encrypt File
+</button>
+
+<p id="status"></p>
+         <hr style="margin:30px 0;">
+
+<h2>Decrypt Your File</h2>
+
+<p>Select your encrypted .svault file.</p>
+
+<input type="file" id="encryptedFile" accept=".svault">
+
+<br>
+
+<input type="password"
+       id="decryptPassword"
+       placeholder="Enter your vault password">
+
+<br>
+
+<button type="button" id="decryptButton">
+    Decrypt File
+</button>
+
+<p id="decryptStatus"></p>
+        <p>File encryption and secure storage will be connected next.</p>
+    </div>
+
+    <br>
+    <a href="/dashboard">← Back to Dashboard</a>
+
+<script>
+const fileInput = document.getElementById("fileInput");
+const passwordInput = document.getElementById("vaultPassword");
+const encryptButton = document.getElementById("encryptButton");
+const statusText = document.getElementById("status");
+
+function toBase64(bytes) {
+    let binary = "";
+    bytes.forEach(byte => binary += String.fromCharCode(byte));
+    return btoa(binary);
+}
+
+async function encryptFile() {
+    const file = fileInput.files[0];
+    const password = passwordInput.value;
+
+    if (!file) {
+        statusText.textContent = "Please choose a file first.";
+        return;
+    }
+
+    if (password.length < 8) {
+        statusText.textContent =
+            "Password must contain at least 8 characters.";
+        return;
+    }
+
+    try {
+        encryptButton.disabled = true;
+        statusText.textContent = "Encrypting your file...";
+
+        // Generate a unique salt and AES-GCM nonce.
+        const salt = crypto.getRandomValues(new Uint8Array(16));
+        const iv = crypto.getRandomValues(new Uint8Array(12));
+
+        // Convert password into encryption key material.
+        const encoder = new TextEncoder();
+
+        const keyMaterial = await crypto.subtle.importKey(
+            "raw",
+            encoder.encode(password),
+            "PBKDF2",
+            false,
+            ["deriveKey"]
+        );
+
+        // Derive a 256-bit AES encryption key.
+        const key = await crypto.subtle.deriveKey(
+            {
+                name: "PBKDF2",
+                salt: salt,
+                iterations: 310000,
+                hash: "SHA-256"
+            },
+            keyMaterial,
+            {
+                name: "AES-GCM",
+                length: 256
+            },
+            false,
+            ["encrypt"]
+        );
+
+        // Read and encrypt the selected file.
+        const fileData = await file.arrayBuffer();
+
+
+        // Generate SHA-256 fingerprint of the original file
+const hashBuffer = await crypto.subtle.digest(
+    "SHA-256",
+    fileData
+);
+
+const hashArray = Array.from(new Uint8Array(hashBuffer));
+
+const fileHash = hashArray
+    .map(byte => byte.toString(16).padStart(2, "0"))
+    .join("");
+
+
+        const encryptedData = await crypto.subtle.encrypt(
+            {
+                name: "AES-GCM",
+                iv: iv
+            },
+            key,
+            fileData
+        );
+
+        // Package encryption information for later decryption.
+        const vaultPackage = {
+            
+            version: 1,
+            algorithm: "AES-256-GCM",
+            kdf: "PBKDF2-SHA256",
+            iterations: 310000,
+            fileName: file.name,
+            sha256: fileHash,
+            salt: toBase64(salt),
+            iv: toBase64(iv),
+            encryptedData: toBase64(
+                new Uint8Array(encryptedData)
+            )
+        };
+
+        const encryptedBlob = new Blob(
+            [JSON.stringify(vaultPackage)],
+            { type: "application/json" }
+        );
+
+        // Download the encrypted file.
+        const url = URL.createObjectURL(encryptedBlob);
+        const link = document.createElement("a");
+
+        link.href = url;
+        link.download = file.name + ".svault";
+        link.click();
+
+        URL.revokeObjectURL(url);
+
+        statusText.textContent =
+            "Success! Your file has been encrypted and downloaded.";
+
+    } catch (error) {
+        console.error(error);
+        statusText.textContent =
+            "Encryption failed. Please try again.";
+    } finally {
+        encryptButton.disabled = false;
+    }
+}
+
+encryptButton.addEventListener("click", encryptFile);
+
+
+
+function fromBase64(value) {
+    const binary = atob(value);
+    const bytes = new Uint8Array(binary.length);
+
+    for (let i = 0; i < binary.length; i++) {
+        bytes[i] = binary.charCodeAt(i);
+    }
+
+    return bytes;
+}
+
+async function decryptFile() {
+    const encryptedFile =
+        document.getElementById("encryptedFile").files[0];
+
+    const password =
+        document.getElementById("decryptPassword").value;
+
+    const status =
+        document.getElementById("decryptStatus");
+
+    const button =
+        document.getElementById("decryptButton");
+
+    if (!encryptedFile) {
+        status.textContent = "Please select a .svault file.";
+        return;
+    }
+
+    if (!password) {
+        status.textContent = "Please enter your vault password.";
+        return;
+    }
+
+    try {
+        button.disabled = true;
+        status.textContent = "Decrypting file...";
+
+        // Read the encrypted package.
+        const packageText = await encryptedFile.text();
+        const vaultPackage = JSON.parse(packageText);
+
+        // Check supported encryption format.
+        if (
+            vaultPackage.version !== 1 ||
+            vaultPackage.algorithm !== "AES-256-GCM" ||
+            vaultPackage.kdf !== "PBKDF2-SHA256" ||
+            vaultPackage.iterations !== 310000
+        ) {
+            throw new Error("Unsupported encrypted file format.");
+        }
+
+        const salt = fromBase64(vaultPackage.salt);
+        const iv = fromBase64(vaultPackage.iv);
+        const encryptedData =
+            fromBase64(vaultPackage.encryptedData);
+
+        // Recreate the encryption key from the password.
+        const encoder = new TextEncoder();
+
+        const keyMaterial = await crypto.subtle.importKey(
+            "raw",
+            encoder.encode(password),
+            "PBKDF2",
+            false,
+            ["deriveKey"]
+        );
+
+        const key = await crypto.subtle.deriveKey(
+            {
+                name: "PBKDF2",
+                salt: salt,
+                iterations: vaultPackage.iterations,
+                hash: "SHA-256"
+            },
+            keyMaterial,
+            {
+                name: "AES-GCM",
+                length: 256
+            },
+            false,
+            ["decrypt"]
+        );
+
+        // Decrypt and authenticate the encrypted data.
+        const decryptedData = await crypto.subtle.decrypt(
+            {
+                name: "AES-GCM",
+                iv: iv
+            },
+            key,
+            encryptedData
+        );
+
+
+        // Calculate SHA-256 hash of the recovered file
+const hashBuffer = await crypto.subtle.digest(
+    "SHA-256",
+    decryptedData
+);
+
+const hashArray = Array.from(new Uint8Array(hashBuffer));
+
+const calculatedHash = hashArray
+    .map(byte => byte.toString(16).padStart(2, "0"))
+    .join("");
+
+// Compare original and recovered file fingerprints
+if (!vaultPackage.sha256 ||
+    calculatedHash !== vaultPackage.sha256) {
+
+    throw new Error("File integrity verification failed!");
+}
+
+status.textContent = "Integrity verified! File is authentic.";
+
+
+        // Download the original file.
+        const blob = new Blob([decryptedData], {
+            type: "application/octet-stream"
+        });
+
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+
+        link.href = url;
+        link.download = vaultPackage.fileName || "recovered-file";
+
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+        status.textContent =
+    "SUCCESS! File recovered and SHA-256 integrity verified.";
+
+    } catch (error) {
+        console.error(error);
+
+        status.textContent =
+            "Decryption failed. Check your password or encrypted file.";
+    } finally {
+        button.disabled = false;
+    }
+}
+
+document.getElementById("decryptButton")
+    .addEventListener("click", decryptFile);
+
+
+</script>
+</body>
+</html>
+
+</body>
+</html>

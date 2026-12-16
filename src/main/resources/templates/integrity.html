@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>File Integrity | SecureVault</title>
+    <style>
+        body {
+            background: #071426;
+            color: white;
+            font-family: Arial;
+            padding: 40px;
+        }
+        h1 { color: #00d4ff; }
+        .box {
+            background: #10243d;
+            padding: 25px;
+            border-radius: 12px;
+            max-width: 600px;
+        }
+        button {
+            padding: 12px 20px;
+            background: #00d4ff;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        #result { color: #55e6a5; }
+        a { color: #00d4ff; }
+    </style>
+</head>
+<body>
+
+<h1>File Integrity Monitoring</h1>
+
+<div class="box">
+    <h2>SHA-256 Verification</h2>
+    <p>Select a newly encrypted SecureVault file.</p>
+
+    <input type="file" id="fileInput" accept=".svault">
+
+    <br><br>
+
+    <button onclick="checkIntegrity()">Verify File</button>
+
+    <p id="result"></p>
+</div>
+
+<br>
+<a href="/dashboard">Back to Dashboard</a>
+
+<script>
+async function checkIntegrity() {
+    const file = document.getElementById("fileInput").files[0];
+    const result = document.getElementById("result");
+
+    if (!file) {
+        result.textContent = "Please select a .svault file.";
+        return;
+    }
+
+    try {
+        const data = JSON.parse(await file.text());
+
+        if (!data.sha256 || !data.encryptedData) {
+            throw new Error("Invalid SecureVault file.");
+        }
+
+        const binary = atob(data.encryptedData);
+        const bytes = Uint8Array.from(binary, c => c.charCodeAt(0));
+
+        const hashBuffer = await crypto.subtle.digest("SHA-256", bytes);
+
+        const hash = Array.from(new Uint8Array(hashBuffer))
+            .map(b => b.toString(16).padStart(2, "0"))
+            .join("");
+
+        result.style.color = "#55e6a5";
+        result.textContent =
+            "Encrypted file fingerprint: " + hash +
+            ". This is a calculated fingerprint, not a comparison with a trusted stored baseline.";
+
+    } catch (error) {
+        result.style.color = "#ff7777";
+        result.textContent = "Unable to verify this file: " + error.message;
+    }
+}
+</script>
+
+</body>
+</html>
